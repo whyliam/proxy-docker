@@ -1,0 +1,31 @@
+listen: :8443
+
+tls:
+  cert: /etc/hysteria/certs/cert.pem
+  key: /etc/hysteria/certs/key.pem
+
+auth:
+  type: password
+  password: ${HY2_PASSWORD}
+
+masquerade:
+  type: proxy
+  proxy:
+    url: https://bing.com
+    rewriteHost: true
+
+bandwidth:
+  up: 200 mbps
+  down: 1 gbps
+
+quic:
+  initStreamReceiveWindow: 8388608
+  maxStreamReceiveWindow: 8388608
+  initConnReceiveWindow: 20971520
+  maxConnReceiveWindow: 20971520
+
+ignoreClientBandwidth: false
+
+logging:
+  level: warn
+  timestamp: true

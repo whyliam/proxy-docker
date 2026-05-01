@@ -1,0 +1,49 @@
+services:
+
+  # ── 主线路：Xray Reality (TCP 443) ──────────────────────────────
+  xray:
+    build:
+      context: ./xray
+      dockerfile: Dockerfile
+    container_name: xray-reality
+    restart: unless-stopped
+    network_mode: host          # host 模式保留真实客户端 IP
+    volumes:
+      - ./xray/config.json:/etc/xray/config.json:ro
+      - xray-logs:/var/log/xray
+    cap_add:
+      - NET_ADMIN
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+    labels:
+      - "com.proxy.service=xray-reality"
+      - "com.proxy.protocol=vless+reality"
+      - "com.proxy.port=443/tcp"
+
+  # ── 备用线路：Hysteria2 (UDP 8443) ──────────────────────────────
+  hysteria2:
+    build:
+      context: ./hysteria2
+      dockerfile: Dockerfile
+    container_name: hysteria2
+    restart: unless-stopped
+    network_mode: host          # UDP 性能关键，使用 host 模式
+    volumes:
+      - ./hysteria2/config.yaml:/etc/hysteria/config.yaml:ro
+      - ./certs:/etc/hysteria/certs:ro   # 挂载 TLS 证书目录，避免覆盖 config.yaml
+    cap_add:
+      - NET_ADMIN
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+    labels:
+      - "com.proxy.service=hysteria2"
+      - "com.proxy.protocol=hysteria2+quic"
+      - "com.proxy.port=8443/udp"
+
+volumes:
+  xray-logs:
+    driver: local
