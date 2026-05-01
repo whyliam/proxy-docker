@@ -79,9 +79,15 @@ echo -e "${GREEN}═════════════════════
 echo -e "${GREEN}  服务已启动${NC}"
 echo -e "${GREEN}══════════════════════════════════════${NC}"
 echo ""
+SERVER_IP=$(curl -s ifconfig.me 2>/dev/null || echo '<服务器IP>')
+if [[ "$SERVER_IP" == *:* && "$SERVER_IP" != \<* ]]; then
+  SERVER_ENDPOINT="[${SERVER_IP}]"
+else
+  SERVER_ENDPOINT="$SERVER_IP"
+fi
 echo -e "${YELLOW}【Xray Reality 客户端配置】${NC}"
 echo "  协议:       VLESS"
-echo "  地址:       $(curl -s ifconfig.me 2>/dev/null || echo '<服务器IP>')"
+echo "  地址:       ${SERVER_IP}"
 echo "  端口:       443"
 echo "  UUID:       ${UUID}"
 echo "  Flow:       xtls-rprx-vision"
@@ -92,7 +98,7 @@ echo "  Short ID:   ${SHORT_ID}"
 echo "  指纹:       chrome"
 echo ""
 echo -e "${YELLOW}【Hysteria2 客户端配置】${NC}"
-echo "  地址:       $(curl -s ifconfig.me 2>/dev/null || echo '<服务器IP>'):8443"
+echo "  地址:       ${SERVER_ENDPOINT}:8443"
 echo "  密码:       ${HY2_PASS}"
 echo "  跳过验证:   true（自签证书）"
 echo ""
